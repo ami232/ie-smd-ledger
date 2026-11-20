@@ -14,6 +14,7 @@ Each tag is one state of the project, the solution of one lab:
 | `ledger-package` | a package with `models`, `storage`, `reports` and `cli`, a `months` command, Ruff rules in `pyproject.toml` |
 | `ledger-database` | the transactions in a SQLite database through SQLAlchemy (`db.py`), with `import` and `add` commands; `models.py` and `reports.py` as in `ledger-package` |
 | `ledger-api` | a REST API with FastAPI (`api.py`): accounts, transactions (list with filters, read, create, delete) and reports; `Transaction` has an `id` |
+| `ledger-tests` | tests with pytest (`tests/`: the reports, storage on a database in memory, and the API with FastAPI's `TestClient`) and continuous integration with GitHub Actions (`.github/workflows/ci.yml`: Ruff and the tests on every pull request and on every push to `main`) |
 
 If you fall behind, copy the files of the tag you need into your own repository (on GitHub: switch to the tag, then **Code → Download ZIP**). Don't fork or clone this repository as your own: your repository must have your own history.
 
@@ -26,4 +27,5 @@ uv run ledger spending
 uv run ledger months
 uv run ledger add checking -12.50 restaurants "Lunch"
 uv run fastapi dev src/ledger/api.py   # the API at http://127.0.0.1:8000, docs at /docs
+uv run pytest             # the tests
 ```
