@@ -47,3 +47,39 @@ jobs:
           docker push $REGISTRY/ledger-api:$GITHUB_SHA
       # TODO: a last step, "Build and push the image of the web page", that builds the
       #       image of frontend/ as ledger-web, tagged with the commit, and pushes it.
+
+  # Deploys the images of this commit to the two Container Apps, and checks that the API answers.
+  deploy:
+    needs: images
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      REGISTRY: ${{ vars.ACR_NAME }}.azurecr.io
+      RG: ${{ vars.RESOURCE_GROUP }}
+    steps:
+      - name: Sign in to Azure as the identity of the workflow
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Deploy the API
+        run: az containerapp update --name ledger-api --resource-group $RG --image $REGISTRY/ledger-api:$GITHUB_SHA --output none
+      # TODO: a step "Deploy the web page" that does the same for the Container App ledger-web.
+      - name: Check that the API answers
+        run: |
+          API_URL=https://$(az containerapp show --name ledger-api --resource-group $RG --query properties.configuration.ingress.fqdn --output tsv)
+          # The first request may wake the API up: try for up to two minutes.
+          for attempt in $(seq 1 12); do
+            if curl --silent --fail --max-time 10 "$API_URL/api/accounts"; then
+              echo
+              echo "The API answers at $API_URL"
+              exit 0
+            fi
+            echo "Attempt $attempt: no answer yet"
+            sleep 10
+          done
+          echo "The API doesn't answer at $API_URL"
+          exit 1
