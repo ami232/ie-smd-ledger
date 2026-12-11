@@ -16,7 +16,7 @@ Each tag is one state of the project, the solution of one lab:
 | `ledger-api` | a REST API with FastAPI (`api.py`): accounts, transactions (list with filters, read, create, delete) and reports; `Transaction` has an `id` |
 | `ledger-tests` | tests with pytest (`tests/`: the reports, storage on a database in memory, and the API with FastAPI's `TestClient`) and continuous integration with GitHub Actions (`.github/workflows/ci.yml`: Ruff and the tests on every pull request and on every push to `main`) |
 
-The branch `main` goes further than the tags: it is the starting point of the cloud labs, with the frontend, Docker and registry labs as they are handed out, their TODOs not done. Until TODO 1 of the Docker lab (`CORS_ORIGINS` in `settings.py`) is written, the two CORS tests fail.
+The branch `main` goes further than the tags: it has the frontend, Docker, registry and cloud labs as they are handed out, with their TODOs not done. Until TODO 1 of the Docker lab (`CORS_ORIGINS` in `settings.py`) is written, the two CORS tests fail. The jobs `images` and `deploy` of the workflow need the secrets and variables of your own Azure deployment (see the cloud lab).
 
 If you fall behind, copy the files of the tag you need into your own repository (on GitHub: switch to the tag, then **Code → Download ZIP**). Don't fork or clone this repository as your own: your repository must have your own history.
 
