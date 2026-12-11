@@ -26,9 +26,9 @@ services:
       retries: 15
 
   web:
-    image: nginx:1.29-alpine
-    volumes:
-      - ./frontend:/usr/share/nginx/html:ro
+    build: ./frontend
+    environment:
+      API_BASE: http://localhost:8000/api
     ports:
       - "8080:80"
     depends_on:
